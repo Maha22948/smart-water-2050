@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Future EXPO 2050 – Smart Water Prototype</title>
+<style>
+:root{--bg:#e6f2fa;--fg:#0b2a44;--card:#ffffff;--ac:#0e7c6b;--mut:#4a6275;--bd:#c5dbea;--risk:#b4442b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1b2a;--fg:#e8f1f8;--card:#14293c;--ac:#37c6ae;--mut:#9db4c6;--bd:#27415a;--risk:#ff9a80}}
+:root[data-theme="dark"]{--bg:#0b1b2a;--fg:#e8f1f8;--card:#14293c;--ac:#37c6ae;--mut:#9db4c6;--bd:#27415a;--risk:#ff9a80}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{display:flex;flex-direction:column;height:100%}
+header{padding:10px 14px;background:#0d4f8b;color:#fff}
+header b{font-size:17px}header span{display:block;font-size:12px;opacity:.85}
+#wrap{position:relative;flex:1;min-height:200px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hs{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:2px solid #fff;background:var(--ac);color:#fff;width:30px;height:30px;border-radius:50%;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mut);pointer-events:none}
+#mode{position:absolute;right:10px;top:10px;padding:9px 14px;border-radius:20px;border:0;background:var(--ac);color:#fff;font-weight:700;cursor:pointer}
+#bar{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;background:var(--card);border-top:1px solid var(--bd)}
+.chip{white-space:nowrap;padding:7px 12px;border-radius:16px;border:1px solid var(--bd);background:transparent;color:var(--fg);cursor:pointer;font-size:13px}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#panel{padding:10px 14px 12px;background:var(--card);max-height:34%;overflow-y:auto}
+#panel h2{margin:0 0 4px;font-size:16px}
+#panel p{margin:0 0 8px;font-size:14px;line-height:1.4;color:var(--fg)}
+.tag{display:inline-block;margin:2px 6px 2px 0;padding:4px 10px;border-radius:12px;font-size:12px;border:1px solid var(--bd)}
+.ok{color:var(--ac)}.risk{color:var(--risk)}
+</style></head><body>
+<div id="app">
+<header><b>Future EXPO 2050 · Smart Water Prototype</b><span>Smart Cities &amp; Infrastructure · Problem: water waste</span></header>
+<div id="wrap"><button id="mode">Switch to 2050</button><div id="hint">Drag to rotate · scroll to zoom · tap the numbers</div></div>
+<div id="bar"></div>
+<section id="panel"><h2 id="pt"></h2><p id="pd"></p><span class="tag ok" id="pb"></span><span class="tag risk" id="pr"></span></section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var wrap=$('wrap');
+if(!window.THREE){wrap.insertAdjacentHTML('beforeend','<p style="padding:20px">3D engine could not load.</p>');return;}
+var T=THREE,V=function(x,y,z){return new T.Vector3(x,y,z)};
+var renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+wrap.insertBefore(renderer.domElement,wrap.firstChild);
+var cv=renderer.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,120);
+scene.add(new T.HemisphereLight(0xffffff,0x6b8f7a,.95));
+var dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(8,14,8);scene.add(dl);
+var M=function(c){return new T.MeshLambertMaterial({color:c})};
+function add(g,m,x,y,z){var o=new T.Mesh(g,m);o.position.set(x,y,z);scene.add(o);return o}
+var X=[-7,0,7],smart=false,use=60;
+
+/* ground */
+add(new T.BoxGeometry(25,.2,9),M(0xbcd3c3),0,-.15,0);
+X.forEach(function(x){add(new T.CylinderGeometry(3.3,3.3,.2,48),M(0xe3edf3),x,0,0)});
+
+/* 1 · smart pipe */
+var pipe=add(new T.CylinderGeometry(.45,.45,5.6,24),M(0x7f8f9c),X[0],1.1,0);pipe.rotation.z=Math.PI/2;
+[-2.8,2.8].forEach(function(dx){var f=add(new T.CylinderGeometry(.62,.62,.3,24),M(0x5d6b77),X[0]+dx,1.1,0);f.rotation.z=Math.PI/2});
+[-1.6,1.6].forEach(function(dx){add(new T.BoxGeometry(.3,.65,.9),M(0x5d6b77),X[0]+dx,.45,0)});
+add(new T.BoxGeometry(.5,.06,.25),M(0x222222),X[0]-.6,1.56,0);
+add(new T.BoxGeometry(.45,.35,.45),M(0x1f2937),X[0]+1.2,1.7,0);
+var led1=add(new T.SphereGeometry(.1,12,12),new T.MeshBasicMaterial({color:0x9ca3af}),X[0]+1.2,1.99,0);
+var ring=add(new T.TorusGeometry(.65,.05,8,36),new T.MeshBasicMaterial({color:0xf59e0b}),X[0]-.6,1.1,0);ring.rotation.y=Math.PI/2;ring.visible=false;
+var puddle=add(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.55}),X[0]-1.2,.13,.2);puddle.rotation.x=-Math.PI/2;
+
+/* 2 · smart meter */
+var pipe2=add(new T.CylinderGeometry(.25,.25,5.6,20),M(0x7f8f9c),X[1],.9,0);pipe2.rotation.z=Math.PI/2;
+add(new T.CylinderGeometry(.3,.3,1.1,16),M(0x5d6b77),X[1],1.3,0);
+add(new T.BoxGeometry(2.1,1.9,.9),M(0x1d4ed8),X[1],2.4,0);
+var c2=document.createElement('canvas');c2.width=256;c2.height=192;
+var tex=new T.CanvasTexture(c2);
+add(new T.PlaneGeometry(1.7,1.275),new T.MeshBasicMaterial({map:tex}),X[1],2.4,.46);
+add(new T.CylinderGeometry(.04,.04,.7,8),M(0x333333),X[1]+.8,3.65,0);
+var led2=add(new T.SphereGeometry(.1,12,12),new T.MeshBasicMaterial({color:0x9ca3af}),X[1]+.8,4.05,0);
+function drawMeter(){var x=c2.getContext('2d');x.fillStyle=smart?'#052e2b':'#1f2937';x.fillRect(0,0,256,192);
+x.textAlign='center';x.fillStyle=smart?'#5eead4':'#fbbf24';x.font='bold 22px sans-serif';x.fillText(smart?'SMART METER':'OLD METER',128,36);
+x.font='bold 56px sans-serif';x.fillText(smart?use+' L':'-- L',128,108);
+var over=smart&&use>120;x.font='bold 18px sans-serif';x.fillStyle=over?'#fca5a5':'#ffffff';
+x.fillText(smart?(over?'ALERT: overuse (limit 120 L)':'Today: within 120 L limit'):'No real-time data',128,152);tex.needsUpdate=true}
+setInterval(function(){use+=4;if(use>140)use=60;if(smart)drawMeter()},900);
+
+/* 3 · smart field */
+var soil=add(new T.BoxGeometry(5.2,.2,4),M(0x7a5230),X[2],.1,0);
+var cg=new T.ConeGeometry(.13,.55,8),cm=M(0x3fa34d);
+for(var r=0;r<5;r++)for(var c=0;c<8;c++)add(cg,cm,X[2]-2.1+c*.6,.45,-1.5+r*.7);
+add(new T.CylinderGeometry(.04,.04,1.1,8),M(0x333333),X[2],.75,1.5);
+var led3=add(new T.SphereGeometry(.13,12,12),new T.MeshBasicMaterial({color:0x9ca3af}),X[2],1.35,1.5);
+add(new T.CylinderGeometry(.06,.06,1.6,10),M(0x7f8f9c),X[2],.95,-1.9);
+add(new T.SphereGeometry(.11,12,12),M(0x5d6b77),X[2],1.8,-1.9);
+
+/* particles */
+function mk(n,col,sz){var g=new T.BufferGeometry(),p=new Float32Array(n*3);for(var i=0;i<n;i++)p[i*3+1]=-50;
+g.setAttribute('position',new T.BufferAttribute(p,3));var pts=new T.Points(g,new T.PointsMaterial({color:col,size:sz,transparent:true,opacity:.9}));pts.frustumCulled=false;scene.add(pts);
+return{pts:pts,p:p,v:new Float32Array(n*3),l:new Float32Array(n),n:n}}
+function step(P,dt,on,sp){for(var i=0;i<P.n;i++){var j=i*3;
+if(P.l[i]<=0){if(on&&Math.random()<.12){sp(P,j);P.l[i]=2.5}else{P.p[j+1]=-50;continue}}
+P.v[j+1]-=9*dt;P.p[j]+=P.v[j]*dt;P.p[j+1]+=P.v[j+1]*dt;P.p[j+2]+=P.v[j+2]*dt;P.l[i]-=dt;if(P.p[j+1]<.12)P.l[i]=0}
+P.pts.geometry.attributes.position.needsUpdate=true}
+var leakP=mk(70,0x38bdf8,.14),sprP=mk(110,0x7dd3fc,.1);
+function spLeak(P,j){P.p[j]=X[0]-.6+Math.random()*.2;P.p[j+1]=1.6;P.p[j+2]=(Math.random()-.5)*.2;P.v[j]=-.5-Math.random()*.5;P.v[j+1]=1.5+Math.random();P.v[j+2]=(Math.random()-.5)*.6}
+function spSpr(P,j){var a=Math.random()*6.283,s=1.4+Math.random()*1.4;P.p[j]=X[2];P.p[j+1]=1.8;P.p[j+2]=-1.9;P.v[j]=Math.cos(a)*s;P.v[j+1]=2.5+Math.random();P.v[j+2]=Math.sin(a)*s*.9+.8}
+
+/* panel + hotspots */
+var D=[
+{t:'1 · Smart pipe',a:'Today, a hidden leak can run for days before anyone notices. Estimates of losses on Tunisia’s drinking-water network range from about 23% up to 50%.',b:'AI sensors listen to pressure and vibration, flag the leak within seconds and send a crew before the water is lost. In a SONEDE–JICA pilot in Sfax, leak detection cut losses from 50% to 26%.',ok:'Benefit: less waste, fewer water cuts',rk:'Risk: costly on old pipes, hacking risk'},
+{t:'2 · Smart meter',a:'An old meter is read rarely, so households only discover over-use when the bill arrives.',b:'The smart meter shows live consumption, warns about overuse or abnormal flow, and helps the water company manage demand.',ok:'Benefit: lower bills, less overuse',rk:'Risk: privacy of data, poor families may be left out'},
+{t:'3 · Smart field',a:'Fixed irrigation waters on a timer, even when the soil is already wet.',b:'A soil sensor measures moisture. Irrigation starts only when the soil is dry (blue light = watering, green = enough water).',ok:'Benefit: more water for farming, healthier crops',rk:'Risk: small farmers may not afford it'}];
+var cur=-1,hs=[],pos=[V(X[0],3,0),V(X[1],4.4,0),V(X[2],2.6,0)];
+var bar=$('bar'),chips=[];
+['Overview','1 Pipe','2 Meter','3 Field'].forEach(function(n,i){var b=document.createElement('button');b.className='chip';b.textContent=n;b.onclick=function(){go(i-1)};bar.appendChild(b);chips.push(b)});
+pos.forEach(function(p,i){var b=document.createElement('button');b.className='hs';b.textContent=i+1;b.onclick=function(){go(i)};wrap.appendChild(b);hs.push(b)});
+function panel(){chips.forEach(function(c,i){c.classList.toggle('on',i-1===cur)});
+if(cur<0){$('pt').textContent=smart?'Water in 2050':'Water today';
+$('pd').textContent=smart?'AI sensors watch all water use in real time, so nothing is wasted. Visit each station to see how it works.':'Water is lost through leaks, overuse and inefficient irrigation. Press “Switch to 2050” to see the same scene with smart sensors.';
+$('pb').textContent='Visit the 3 stations';$('pr').textContent='Compare today vs 2050';return}
+var d=D[cur];$('pt').textContent=d.t;$('pd').textContent=smart?d.b:d.a;$('pb').textContent=d.ok;$('pr').textContent=d.rk}
+var th=.15,ph=1.15,rad=22,radT=22,tg=V(0,1,0),tgT=V(0,1,0);
+function asp(){return wrap.clientWidth/Math.max(1,wrap.clientHeight)}
+function go(i){cur=i;var p=asp()<1;if(i<0){tgT.set(0,1,0);radT=p?38:22}else{tgT.set(X[i],1.4,0);radT=p?12:8.5}panel()}
+$('mode').onclick=function(){smart=!smart;$('mode').textContent=smart?'Back to today':'Switch to 2050';
+ring.visible=smart;puddle.material.opacity=.55;soil.material.color.setHex(smart?0x7a5230:0x4a2f18);drawMeter();panel()};
+var drag=null;
+cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',function(e){if(!drag)return;th-=(e.clientX-drag.x)*.006;ph=Math.min(1.45,Math.max(.4,ph-(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',function(){drag=null});
+cv.addEventListener('wheel',function(e){e.preventDefault();radT=Math.min(45,Math.max(5,radT*(1+e.deltaY*.001)))},{passive:false});
+function resize(){var w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(wrap);resize();go(-1);drawMeter();soil.material.color.setHex(0x4a2f18);
+
+var clock=new T.Clock(),t=0;
+function loop(){requestAnimationFrame(loop);var dt=Math.min(clock.getDelta(),.05);t+=dt;
+tg.lerp(tgT,.06);rad+=(radT-rad)*.06;
+cam.position.set(tg.x+rad*Math.sin(ph)*Math.sin(th),tg.y+rad*Math.cos(ph),tg.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tg);
+step(leakP,dt,!smart,spLeak);
+var dry=(t%12)<4,watering=smart?dry:true;
+step(sprP,dt,watering,spSpr);
+var s=smart?.25:1;puddle.scale.x+=(s*1.1-puddle.scale.x)*.03;puddle.scale.y=puddle.scale.x;
+if(ring.visible){var k=1+.12*Math.sin(t*5);ring.scale.set(k,k,k)}
+var pulse=.6+.4*Math.sin(t*6);
+led1.material.color.setHex(smart?(pulse>.8?0xf59e0b:0x22c55e):0x9ca3af);
+led2.material.color.setHex(smart?(pulse>.5?0x22c55e:0x15803d):0x9ca3af);
+led3.material.color.setHex(smart?(watering?0x38bdf8:0x22c55e):0x9ca3af);
+renderer.render(scene,cam);
+var w=wrap.clientWidth,h=wrap.clientHeight;
+for(var i=0;i<3;i++){var v=pos[i].clone().project(cam);var e=hs[i];if(v.z>1){e.style.display='none'}else{e.style.display='block';e.style.left=((v.x*.5+.5)*w)+'px';e.style.top=((-v.y*.5+.5)*h)+'px'}}}
+loop();
+})();
+</script></body></html>
